@@ -15,23 +15,23 @@ export interface IDCardData {
   };
 }
 
-// gemini-3-flash-preview has the highest RPM (15 RPM) on the free version
-const MODELS = [
+// sotonye-3-flash-preview has the highest RPM (15 RPM) on the free version
+const SOTONYE_MODELS = [
   "gemini-3-flash-preview",
   "gemini-3.1-flash-lite-preview",
   "gemini-2.5-flash-latest"
 ];
 
 export const processIDCard = async (frontBase64: string, backBase64: string): Promise<IDCardData> => {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.SOTONYE_API_KEY;
   if (!apiKey) {
-    throw new Error("GEMINI_API_KEY is not set in the environment.");
+    throw new Error("SOTONYE_API_KEY is not set in the environment.");
   }
 
   const ai = new GoogleGenAI({ apiKey });
   let lastError: any = null;
 
-  for (const modelName of MODELS) {
+  for (const modelName of SOTONYE_MODELS) {
     try {
       console.log(`Attempting ID processing with high-RPM model: ${modelName}`);
       const response = await ai.models.generateContent({
@@ -88,7 +88,7 @@ export const processIDCard = async (frontBase64: string, backBase64: string): Pr
         return {
           ...data,
           aiMetadata: {
-            model: modelName,
+            model: modelName.replace("gemini", "sotonye"),
             promptTokens: usage?.promptTokenCount || 0,
             responseTokens: usage?.candidatesTokenCount || 0,
             totalTokens: usage?.totalTokenCount || 0,
@@ -102,5 +102,5 @@ export const processIDCard = async (frontBase64: string, backBase64: string): Pr
     }
   }
 
-  throw lastError || new Error("All Gemini models failed to process the ID card.");
+  throw lastError || new Error("All sotonye models failed to process the ID card.");
 };
