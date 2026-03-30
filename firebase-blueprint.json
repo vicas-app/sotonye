@@ -1,0 +1,26 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Student user profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "format": "email", "description": "Student email" },
+        "name": { "type": "string", "description": "Full name from ID" },
+        "matricNumber": { "type": "string", "description": "Matric number from ID" },
+        "schoolName": { "type": "string", "description": "Institution name" },
+        "photoUrl": { "type": "string", "format": "url", "description": "Profile picture URL (Cloudinary)" },
+        "role": { "type": "string", "description": "User role (e.g., student)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Account creation timestamp" }
+      },
+      "required": ["uid", "email", "name", "matricNumber", "schoolName", "photoUrl", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/student/{uid}": {
+      "schema": "User",
+      "description": "Student profiles indexed by UID"
+    }
+  }
+}

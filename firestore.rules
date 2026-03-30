@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: student
+    // Document ID: {uid}
+    // Fields:
+    //   - uid: string (required) - Firebase Auth UID
+    //   - email: string (required, email format) - Student email
+    //   - name: string (required) - Full name from ID
+    //   - matricNumber: string (required) - Matric number from ID
+    //   - schoolName: string (required) - Institution name
+    //   - photoUrl: string (required, url format) - Profile picture URL
+    //   - role: string (required) - User role (e.g., student)
+    //   - createdAt: timestamp (required) - Account creation timestamp
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/student/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "vicas.emporium1@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'name', 'matricNumber', 'schoolName', 'photoUrl', 'role', 'createdAt']) &&
+             data.uid is string && data.uid == request.auth.uid &&
+             data.email is string && data.email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$") &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.matricNumber is string && data.matricNumber.size() > 0 && data.matricNumber.size() < 50 &&
+             data.schoolName is string && data.schoolName.toLower().matches(".*benson idahosa university.*") &&
+             data.photoUrl is string && data.photoUrl.matches("^https://.*") &&
+             data.role is string && data.role == "student" &&
+             data.createdAt is timestamp;
+    }
+
+    match /student/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) && 
+                    request.resource.data.uid == resource.data.uid &&
+                    request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isAdmin();
+    }
+  }
+}

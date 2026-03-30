@@ -1,0 +1,7 @@
+{
+  "name": "sotonye",
+  "description": "A smart attendance capture system for Benson Idahosa University (BIU) with AI-powered ID card verification.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
